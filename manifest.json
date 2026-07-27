@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Open Selected Links",
+  "version": "1.0.0",
+  "description": "Right-click selected text containing multiple links to open them in new tabs / tab groups, or copy them as URLs.",
+  "permissions": ["contextMenus", "tabs", "tabGroups", "storage", "offscreen", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": {
+    "16": "icons/link-16.png",
+    "32": "icons/link-32.png",
+    "48": "icons/link-48.png",
+    "128": "icons/link-128.png"
+  },
+  "action": {
+    "default_title": "Open Selected Links — click for options",
+    "default_icon": {
+      "16": "icons/link-16.png",
+      "32": "icons/link-32.png",
+      "48": "icons/link-48.png",
+      "128": "icons/link-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

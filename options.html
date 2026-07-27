@@ -1,0 +1,151 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Selected Links — Options</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1f1f1f;
+      --muted: #5f6368;
+      --border: #dadce0;
+      --accent: #1a73e8;
+      --card: #f8f9fa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #202124; --fg: #e8eaed; --muted: #9aa0a6;
+        --border: #3c4043; --accent: #8ab4f8; --card: #292a2d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--fg); background: var(--bg);
+      margin: 0; padding: 32px 20px;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .head svg { width: 28px; height: 28px; flex: none; }
+    h1 { font-size: 20px; margin: 0; }
+    .sub { color: var(--muted); margin: 0 0 24px; }
+    fieldset {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 18px; margin: 0 0 18px; background: var(--card);
+    }
+    legend { padding: 0 6px; font-weight: 600; }
+    .opt { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+    .opt input[type=checkbox] { margin-top: 3px; }
+    .opt .label { font-weight: 500; }
+    .opt .desc { color: var(--muted); font-size: 13px; }
+    label.opt { cursor: pointer; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; flex-wrap: wrap; }
+    input[type=number], input[type=text], select {
+      font: inherit; color: var(--fg); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+    }
+    input[type=number] { width: 72px; }
+    input[type=text] { width: 240px; }
+    .hint { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+    .menu-preview { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+    .menu-preview li { padding: 3px 0 3px 20px; position: relative; }
+    .menu-preview li::before { content: "›"; position: absolute; left: 4px; color: var(--muted); }
+    .menu-preview .sub { padding-left: 40px; color: var(--muted); }
+    #saved {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 20px;
+      opacity: 0; transition: opacity .2s; font-weight: 500; pointer-events: none;
+    }
+    #saved.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="var(--accent)" stroke-width="11.3">
+          <rect x="13.0" y="70.35" width="65.8" height="23.5" rx="11.75"
+                transform="rotate(-45 45.9 82.1)"/>
+          <rect x="49.2" y="34.15" width="65.8" height="23.5" rx="11.75"
+                transform="rotate(-45 82.1 45.9)"/>
+        </g>
+      </svg>
+      <h1>Open Selected Links</h1>
+    </div>
+    <p class="sub">Select text containing several links, then right-click. Settings save automatically.</p>
+
+    <fieldset>
+      <legend>The context menu</legend>
+      <p class="hint" style="margin-top:0">When your selection has enough links, right-click shows:</p>
+      <ul class="menu-preview">
+        <li><b>Open N selected links</b>
+          <ul class="menu-preview">
+            <li class="sub">Open in tab group (with this tab)</li>
+            <li class="sub">Open in a new tab group</li>
+            <li class="sub">Open in an existing group ›</li>
+            <li class="sub">Open in new tabs (no group)</li>
+            <li class="sub">Copy links as URLs</li>
+          </ul>
+        </li>
+      </ul>
+    </fieldset>
+
+    <fieldset>
+      <legend>Behavior</legend>
+      <label class="opt">
+        <input type="checkbox" id="skipDuplicates">
+        <span><span class="label">Skip duplicate links</span><br>
+        <span class="desc">Open each unique URL only once, even if it appears several times in the selection.</span></span>
+      </label>
+      <label class="opt">
+        <input type="checkbox" id="respectCurrentGroup">
+        <span><span class="label">Follow the current tab’s group</span><br>
+        <span class="desc">For “Open in tab group”: if the current tab is already in a group, add the new tabs to that same group instead of creating a new one.</span></span>
+      </label>
+      <label class="opt">
+        <input type="checkbox" id="newTabActive">
+        <span><span class="label">Focus the first opened tab</span><br>
+        <span class="desc">Off by default — links open quietly in the background.</span></span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>New tab groups</legend>
+      <div class="row">
+        <span class="label">Group name</span>
+        <input type="text" id="newGroupTitle" placeholder="(first opened tab’s title)">
+      </div>
+      <p class="hint">Leave empty to name each new group after the title of its first opened tab.</p>
+      <div class="row">
+        <span class="label">Group color</span>
+        <select id="newGroupColor">
+          <option value="auto">Automatic</option>
+          <option value="grey">Grey</option>
+          <option value="blue">Blue</option>
+          <option value="red">Red</option>
+          <option value="yellow">Yellow</option>
+          <option value="green">Green</option>
+          <option value="pink">Pink</option>
+          <option value="purple">Purple</option>
+          <option value="cyan">Cyan</option>
+          <option value="orange">Orange</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>When to show the menu</legend>
+      <div class="row">
+        <span class="label">Show only when the selection has at least</span>
+        <input type="number" id="minLinks" min="1" max="99" step="1">
+        <span>links</span>
+      </div>
+      <p class="hint">The menu stays hidden until your selection contains this many links.</p>
+    </fieldset>
+  </div>
+
+  <div id="saved">Saved</div>
+  <script src="options.js"></script>
+</body>
+</html>
